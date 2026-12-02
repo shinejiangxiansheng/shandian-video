@@ -1,0 +1,4 @@
+# Signed release bytes must survive Git checkouts without line-ending conversion.
+/content-source/** -text
+/kotlin-tv/mobile/src/main/assets/content-source/** -text
+/kotlin-tv/mobile/src/main/assets/playback-portable-sign.js -text

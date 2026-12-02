@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "versionCode": 2026120201,
+  "versionName": "2026.12.02.1",
+  "minAppCode": 25,
+  "notes": "Initial signed local playback profile and signing engine",
+  "config": "content-source/releases/2026120201/config.json",
+  "script": "content-source/releases/2026120201/signer.js",
+  "configSha256": "53cfdcb7936a40cf992bd911d1c6369dfd6840ed0ca57a24f6cb847b16d9d047",
+  "scriptSha256": "d4cde7de62005eff98226cd36266b242d73e06d08b6dd8d9b1bb940c877ff400"
+}

@@ -40,3 +40,7 @@ keystore.properties
 .externalNativeBuild/
 /ios/Pods/
 /ios/build/
+
+# Content source release signing identity (never commit)
+/local-secrets/
+*.pk8

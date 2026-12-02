@@ -17,8 +17,8 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
-/** Local immutable signing asset. No network, file/content access, account data or arbitrary Java bridge. */
-internal class AndroidPlaybackSigner(context: Context) : PlaybackHeaderSigner {
+/** APK asset or verified release. No network, file/content access or account data. */
+internal class AndroidPlaybackSigner(context: Context, verifiedSource: String? = null) : PlaybackHeaderSigner {
     private val main = Handler(Looper.getMainLooper())
     private val ready = CountDownLatch(1)
     private val sequence = AtomicInteger()
@@ -48,7 +48,8 @@ internal class AndroidPlaybackSigner(context: Context) : PlaybackHeaderSigner {
     }
     init {
         check(Looper.myLooper() == Looper.getMainLooper())
-        val source = context.assets.open("playback-portable-sign.js").bufferedReader().use { it.readText() }.replace("</script", "<\\/script")
+        val source = (verifiedSource ?: context.assets.open("playback-portable-sign.js").bufferedReader().use { it.readText() })
+            .replace(Regex("</script", RegexOption.IGNORE_CASE)) { "<\\/script" }
         engine.loadDataWithBaseURL("https://local.invalid/", """<html><script>
             globalThis.module={exports:{}};
             $source
@@ -57,6 +58,16 @@ internal class AndroidPlaybackSigner(context: Context) : PlaybackHeaderSigner {
               LocalPlaybackSign.complete(id,JSON.stringify(module.exports.sign(input.url,bytes,Math.floor(input.now/1000),input.device)));
             }catch(e){LocalPlaybackSign.complete(id,'{}');}};
             LocalPlaybackSign.ready();</script></html>""", "text/html", "UTF-8", null)
+    }
+    fun close() {
+        failed = true; ready.countDown(); pending.values.forEach { it.done.countDown() }
+        main.post { engine.destroy() }
+    }
+    fun selfTest() {
+        val result = sign("https://api5-normal-sinfonlineb.fqnovel.com/reading/bookapi/video_tab/multi_video_model/v1/?video_id=123",
+            null, System.currentTimeMillis(), mapOf("device_id" to "1234567890123456789", "iid" to "2234567890123456789", "cdid" to "source-update-self-test"))
+        require(result.keys.map { it.lowercase() }.containsAll(listOf("x-gorgon", "x-khronos", "x-ladon", "x-argus", "x-helios", "x-medusa"))
+            && result.values.all { it.isNotBlank() && it.length <= 16384 }) { "内容源运行测试失败" }
     }
     override fun sign(url: String, body: ByteArray?, now: Long, device: Map<String, String>): Map<String, String> {
         check(Looper.myLooper() != Looper.getMainLooper()) { "Playback signing must run off the UI thread" }

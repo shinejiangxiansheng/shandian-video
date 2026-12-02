@@ -502,17 +502,19 @@ class MobileActivity : Activity() {
         scroll(body, content)
     }
 
+    private var contentSourceUi: ContentSourceUpdateUi? = null
     private fun showSettings() {
         if (screen != "settings") rememberPage()
         releasePlayer(); screen = "settings"; generation++
         buildShell("设置", true)
-        body.addView(Switch(this).apply {
+        val content = column()
+        content.addView(Switch(this).apply {
             text = "自动播放下一集"; setTextColor(TvStyle.text); isChecked = library.autoNext
             setPadding(dp(12), dp(12), dp(12), dp(12))
             setOnCheckedChangeListener { _, value -> library.autoNext = value }
         })
-        body.addView(button("全局播放速度 · ${globalPlaybackSpeed}倍") { choosePlaybackSpeed() })
-        body.addView(Switch(this).apply {
+        content.addView(button("全局播放速度 · ${globalPlaybackSpeed}倍") { choosePlaybackSpeed() })
+        content.addView(Switch(this).apply {
             text = "追更与续季通知"; setTextColor(TvStyle.text); isChecked = subscriptions.remindersEnabled
             setPadding(dp(12), dp(12), dp(12), dp(12))
             setOnCheckedChangeListener { _, enabled ->
@@ -520,8 +522,8 @@ class MobileActivity : Activity() {
                 if (enabled) requestReminderPermission()
             }
         })
-        body.addView(label("后台约每6小时检查一次，打开应用时补查。系统省电可能延迟提醒；通知未授权时仍保存在“追更与预约”。", 13f).apply { setTextColor(TvStyle.muted) })
-        body.addView(Switch(this).apply {
+        content.addView(label("后台约每6小时检查一次，打开应用时补查。系统省电可能延迟提醒；通知未授权时仍保存在“追更与预约”。", 13f).apply { setTextColor(TvStyle.muted) })
+        content.addView(Switch(this).apply {
             text = "重力感应旋转"; setTextColor(TvStyle.text)
             setPadding(dp(12), dp(12), dp(12), dp(12))
             isChecked = getPreferences(MODE_PRIVATE).getBoolean("gravity-enabled", true)
@@ -529,7 +531,17 @@ class MobileActivity : Activity() {
                 getPreferences(MODE_PRIVATE).edit().putBoolean("gravity-enabled", enabled).apply()
             }
         })
-        body.addView(label("默认开启，全屏播放时随手机方向旋转。关闭后，可使用播放页的“旋转”按钮手动切换。", 14f).apply { setTextColor(TvStyle.muted) })
+        content.addView(label("默认开启，全屏播放时随手机方向旋转。关闭后，可使用播放页的“旋转”按钮手动切换。", 14f).apply { setTextColor(TvStyle.muted) })
+        val sources = (application as MobileApplication).contentSources
+        content.addView(label("内容与维护", 17f))
+        content.addView(button("内容源更新") {
+            if (contentSourceUi == null) contentSourceUi = ContentSourceUpdateUi(this, sources) {
+                if (!destroyed && screen == "settings") showSettings()
+            }
+            contentSourceUi?.show()
+        })
+        content.addView(label("当前内容源：${sources.currentName}\n手动检查并更新 GitHub 仓库中发布的内容源配置。", 13f).apply { setTextColor(TvStyle.muted) })
+        scroll(body, content)
     }
     private fun setGlobalPlaybackSpeed(value: Float) {
         if (!value.isFinite() || value !in .25f..3f) return
@@ -1458,6 +1470,7 @@ class MobileActivity : Activity() {
         if (android.os.Build.VERSION.SDK_INT >= 33) systemBackCallback?.let {
             onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it)
         }
+        contentSourceUi?.close(); contentSourceUi = null
         exitDialog?.dismiss(); exitDialog = null
         destroyed = true; subscriptionScope?.cancel(); generation++; releasePlayer()
         main.removeCallbacksAndMessages(null)

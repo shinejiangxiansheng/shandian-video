@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "endpoint": "https://api5-normal-sinfonlineb.fqnovel.com/reading/bookapi/video_tab/multi_video_model/v1/",
+  "query": {
+    "version_code": "73932",
+    "version_name": "7.3.9.32",
+    "manifest_version_code": "73932",
+    "update_version_code": "73932",
+    "pv_player": "73932"
+  },
+  "headers": {}
+}

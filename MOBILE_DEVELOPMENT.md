@@ -256,3 +256,12 @@ Debug APK 路径：`kotlin-tv/mobile/build/outputs/apk/debug/mobile-debug.apk`�
 - Vendored asset source/version/license is recorded in kotlin-tv/NOTICE.md and its original header. Debug diagnostics are DUMP-permission-protected and absent from release manifests. Signed covering installation succeeded and the normal phone interface was restored.
 - Version code 24; APK `outputs/shandian-video-0.1.23-preview.apk`.
 
+
+# 0.1.24-preview signed content source updates (2026-12-02)
+
+- Added My / Settings / Content source update: current version, check GitHub, show release notes, download and activate, and restore bundled source. Settings now scroll to keep the new action reachable.
+- Source version 2026120201 ships the existing working GET wire profile and portable JS signer. Versioned public bundles use an RSA-3072 publisher signature on the exact manifest and SHA-256 for configuration/script. APK-pinned public key, same-commit GitHub downloads, response limits, native-version gates, bounded endpoint/header configuration, disabled signer network/file access and JS contract self-test protect activation.
+- Serial application-owned updates commit the active pointer only after validation and durable file writes. Configuration and signer swap as one runtime; cached sources re-verify at startup, falling back to the previous or bundled source. Explicit builtin restore is available. The private publisher key stays in ignored local-secrets and is never included in Git or the APK. Git attributes preserve signed bytes without line-ending conversion.
+- Added release publishing helper and docs/CONTENT_SOURCE_UPDATES.md. This protocol updates the existing playback GET profile/signing implementation; catalog APIs, response-shape changes and native decoders still require an APK update. Local signing self-tests do not establish upstream service availability.
+- All 470 core tests passed, including signature/key substitution, manifest/file tamper, incompatible native version, path traversal, endpoint/header restrictions, signed parameter overrides and consistency of shipped/published files. Offline APK assembly passed. Own-package DUMP-protected debug activity on the phone passed bundled signature/hashes, tamper rejection, WebView signer self-test and builtin activation. Latest APK covering installation succeeded. Remote GitHub transfer still requires publication of the new repository files; not claimed as a completed live network test.
+- Version code 25; APK outputs/shandian-video-0.1.24-preview.apk.

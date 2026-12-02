@@ -14,8 +14,8 @@ android {
         minSdk = 23
         testInstrumentationRunner = "com.hongguotv.nativeapp.GridScrollRegression"
         targetSdk = 36
-        versionCode = 24
-        versionName = "0.1.23"
+        versionCode = 25
+        versionName = "0.1.24"
         buildConfigField("boolean", "LEGACY_AUDIO", "false")
         manifestPlaceholders["appLabel"] = "闪点视频"
     }
