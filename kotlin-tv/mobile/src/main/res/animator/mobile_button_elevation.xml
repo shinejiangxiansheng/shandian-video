@@ -1,0 +1,8 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true" android:state_enabled="true">
+        <objectAnimator android:propertyName="translationZ" android:duration="110" android:valueTo="2dp" android:valueType="floatType" />
+    </item>
+    <item>
+        <objectAnimator android:propertyName="translationZ" android:duration="160" android:valueTo="0dp" android:valueType="floatType" />
+    </item>
+</selector>
